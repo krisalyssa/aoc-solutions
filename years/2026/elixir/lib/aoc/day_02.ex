@@ -1,6 +1,15 @@
 defmodule AoC.Day02 do
   @moduledoc false
 
+  @by_furthest %{
+    :r => 1,
+    :v => 2,
+    :b => 3,
+    :g => 4,
+    :y => 5,
+    :o => 6
+  }
+
   @distances %{
     {:r, :r} => 6,
     {:r, :o} => 1,
@@ -63,6 +72,7 @@ defmodule AoC.Day02 do
   def run_part_2(filename) do
     filename
     |> File.stream!()
+    |> Enum.take(1)
     |> part_2()
   end
 
@@ -83,6 +93,15 @@ defmodule AoC.Day02 do
   @spec part_2(Enumerable.t()) :: integer()
   def part_2(data) do
     data
-    |> Enum.count()
+    |> List.first()
+    |> String.trim()
+    |> String.split("", trim: true)
+    |> Enum.map(&String.to_atom/1)
+    |> Enum.sort_by(&Map.get(@by_furthest, &1), :asc)
+    |> Enum.reduce({:r, 0}, fn color, {prev_color, total_distance} ->
+      distance = Map.get(@distances, {prev_color, color})
+      {color, total_distance + distance}
+    end)
+    |> elem(1)
   end
 end
