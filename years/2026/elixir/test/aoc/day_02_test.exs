@@ -8,9 +8,18 @@ defmodule AoC.Day02.Test do
   # comment this out to always log to the console
   @moduletag :capture_log
 
+  @test_data [
+    %{program: ["obbvb"], distance: 16},
+    %{program: ["roygbv"], distance: 11},
+    %{program: ["vbgyor"], distance: 30},
+    %{program: ["vvvvvv"], distance: 35}
+  ]
+
   describe "part 1" do
     test "with sample data" do
-      assert Day02.part_1(["../data/02.txt"]) == 1
+      Enum.each(@test_data, fn %{program: program, distance: distance} ->
+        assert Day02.part_1(program) == distance
+      end)
     end
   end
 
