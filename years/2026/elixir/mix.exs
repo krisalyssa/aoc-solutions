@@ -33,7 +33,7 @@ defmodule AoC.MixProject do
       {:csv, "~> 3.2"},
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
       {:exprintf, "~> 0.2.1"},
-      {:libgraph, "~> 0.16.0"},
+      {:libgraph, "~> 0.17.1"},
       {:math, git: "https://github.com/krisalyssa/math.git"},
       {:matrix_reloaded, "~> 2.3"},
       {:max, "~> 0.1.3"},
