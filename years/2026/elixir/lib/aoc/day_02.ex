@@ -1,6 +1,10 @@
 defmodule AoC.Day02 do
   @moduledoc false
 
+  # The trick to the solution for part 2 is tosort the colors so that for any element,
+  # the successive element has the greatest distance from it. I could have processed
+  # the colors according to distances in @distances, but for only six values it was
+  # easier to do it by eye.
   @by_furthest %{
     :r => 1,
     :v => 2,
@@ -10,6 +14,8 @@ defmodule AoC.Day02 do
     :o => 6
   }
 
+  # keys are tuples of the form {current_color, next_color}
+  # values are the distances between the two colors
   @distances %{
     {:r, :r} => 6,
     {:r, :o} => 1,
