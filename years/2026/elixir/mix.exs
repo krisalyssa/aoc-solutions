@@ -37,7 +37,8 @@ defmodule AoC.MixProject do
       {:math, git: "https://github.com/krisalyssa/math.git"},
       {:matrix_reloaded, "~> 2.3"},
       {:max, "~> 0.1.3"},
-      {:mix_test_watch, "~> 1.2", only: :dev, runtime: false}
+      {:mix_test_watch, "~> 1.2", only: :dev, runtime: false},
+      {:scomb, "~> 0.3.0"}
     ]
   end
 end
