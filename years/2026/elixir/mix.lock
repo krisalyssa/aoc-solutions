@@ -14,4 +14,5 @@
   "max": {:hex, :max, "0.1.3", "30839086eef2f9a14d2aadd04691c862d3b9da7c764d73421a0770c1aed8ded2", [:mix], [], "hexpm", "47673fac9dda6966ce730d8eb567b15611939358e3b4a22ab0e70b0193ce7196"},
   "mix_test_watch": {:hex, :mix_test_watch, "1.4.0", "d88bcc4fbe3198871266e9d2f00cd8ae350938efbb11d3fa1da091586345adbb", [:mix], [{:file_system, "~> 0.2 or ~> 1.0", [hex: :file_system, repo: "hexpm", optional: false]}], "hexpm", "2b4693e17c8ead2ef56d4f48a0329891e8c2d0d73752c0f09272a2b17dc38d1b"},
   "result": {:hex, :result, "1.7.2", "a57c569f7cf5c158d2299d3b5624a48b69bd1520d0771dc711bcf9f3916e8ab6", [:mix], [], "hexpm", "89f98e98cfbf64237ecf4913aa36b76b80463e087775d19953dc4b435a35f087"},
+  "scomb": {:hex, :scomb, "0.3.0", "a2d9a7c91df0584cefd0dc278eb3d34992e7d51d6939b15949dd300499441d02", [:mix], [], "hexpm", "fedc238974b376600776f5e1831b21ae51f051531471cf8bc1684410f1519a15"},
 }

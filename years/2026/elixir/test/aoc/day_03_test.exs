@@ -2,13 +2,13 @@ defmodule AoC.Day03.Test do
   @moduledoc false
 
   use ExUnit.Case, async: false
-
+  doctest AoC.Day03
   alias AoC.Day03
 
   # comment this out to always log to the console
   @moduletag :capture_log
 
-  @test_data [
+  @test_data_part_1 [
     {~S"""
      #...#
      .....
@@ -79,72 +79,117 @@ defmodule AoC.Day03.Test do
      #####
      #####
      #####
-     """, 30},
+     """, 30}
+  ]
+  @test_data_part_2 [
+    {~S"""
+      #...#
+      .....
+      .....
+      .....
+      #...#
+     """, 1},
+    {~S"""
+     .#...
+     ....#
+     .....
+     #....
+     ...#.
+     """, 1},
+    {~S"""
+     ..#..
+     .....
+     #...#
+     .....
+     ..#..
+     """, 1},
+    {~S"""
+     ....#..
+     .......
+     #......
+     .......
+     ......#
+     .......
+     ..#....
+     """, 1},
+    {~S"""
+     #..#..#
+     .......
+     .......
+     #..#..#
+     .......
+     .......
+     #..#..#
+     """, 6},
+    {~S"""
+     ..#....
+     ....#..
+     .#....#
+     ...#...
+     #....#.
+     ..#....
+     ....#..
+     """, 6},
+    {~S"""
+     #.###
+     .##.#
+     ##.##
+     .#.#.
+     .##.#
+     """, 5},
+    {~S"""
+     #######
+     #######
+     #######
+     #######
+     #######
+     #######
+     #######
+     """, 196}
   ]
 
   describe "part 1" do
     test "with sample data" do
-      Enum.each(@test_data, fn {data_as_string, expected} ->
+      Enum.each(@test_data_part_1, fn {data_as_string, expected} ->
         data = String.split(data_as_string, "\n", trim: true)
         got = Day03.part_1(data)
 
-        assert got == expected,
-               "Failed for data:\n#{data_as_string}: expected #{expected}, got #{got}"
+        assert got == expected
       end)
     end
   end
 
   describe "part 2" do
     test "with sample data" do
-      assert Day03.part_2(["../data/03.txt"]) == 1
+      Enum.each(@test_data_part_2, fn {data_as_string, expected} ->
+        data = String.split(data_as_string, "\n", trim: true)
+        got = Day03.part_2(data)
+
+        assert got == expected
+      end)
     end
   end
 
-  describe "square?" do
+  describe "diagonal?/3" do
     test "with sample data" do
-      matrix =
-        Utils.load_grid([
-          "#...#",
-          ".....",
-          ".....",
-          ".....",
-          "#...#"
-        ])
+      Enum.each(@test_data_part_1, fn {data_as_string, expected} ->
+        data = String.split(data_as_string, "\n", trim: true)
+        points = Day03.load_points(data)
+        points_set = MapSet.new(points)
 
-      assert Day03.square?(matrix, {0, 0}, 4) == true
-      assert Day03.square?(matrix, {1, 1}, 3) == false
-      assert Day03.square?(matrix, {0, 0}, 5) == false
-      assert Day03.square?(matrix, {0, 0}, -1) == false
-      assert Day03.square?(matrix, {0, 0}, 0) == false
-      assert Day03.square?(matrix, {-1, 0}, 1) == false
-      assert Day03.square?(matrix, {0, -1}, 1) == false
-    end
-  end
+        got =
+          points
+          |> SComb.combinations(2)
+          |> Stream.filter(fn [{row1, col1}, {row2, col2}] ->
+            Day03.diagonal?({row1, col1}, {row2, col2})
+          end)
+          |> Stream.filter(fn [{row1, col1}, {row2, col2}] ->
+            Day03.square?(points_set, {row1, col1}, {row2, col2})
+          end)
+          |> Enum.count()
 
-  describe "four_corners" do
-    test "with sample data" do
-      matrix =
-        Utils.load_grid([
-          "#...#",
-          ".....",
-          ".....",
-          ".....",
-          "#...#"
-        ])
-
-      assert Day03.four_corners(matrix, {0, 0}, 4) == [
-               {:ok, ?#},
-               {:ok, ?#},
-               {:ok, ?#},
-               {:ok, ?#}
-             ]
-
-      assert Day03.four_corners(matrix, {1, 1}, 3) == [
-               {:ok, ?.},
-               {:ok, ?.},
-               {:ok, ?.},
-               {:ok, ?#}
-             ]
+        assert got == expected
+      end)
     end
   end
 end
