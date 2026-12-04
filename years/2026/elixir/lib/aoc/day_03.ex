@@ -1,8 +1,6 @@
 defmodule AoC.Day03 do
   @moduledoc false
 
-  alias MatrixReloaded.Matrix
-
   @spec run() :: :ok
   def run,
     do:
@@ -30,27 +28,11 @@ defmodule AoC.Day03 do
 
   @spec part_1(Enumerable.t()) :: integer()
   def part_1(data) do
-    grid =
-      data
-      |> Enum.map(&String.trim/1)
-      |> Enum.to_list()
-      |> Utils.load_grid()
+    points = load_points(data)
 
-    # |> tap(fn e -> IO.puts(inspect(e)) end)
-    # |> Enum.count()
-
-    Enum.reduce(0..(Utils.ncols(grid) - 2), 0, fn col, acc ->
-      Enum.reduce(0..(Utils.nrows(grid) - 2), acc, fn row, acc ->
-        Enum.reduce(1..(min(Utils.nrows(grid) - row, Utils.ncols(grid) - col) - 1), acc, fn side,
-                                                                                            acc ->
-          if square?(grid, {row, col}, side) do
-            acc + 1
-          else
-            acc
-          end
-        end)
-      end)
-    end)
+    points
+    |> SComb.combinations(2)
+    |> Enum.count(fn [{row1, col1}, {row2, col2}] -> square?(points, {row1, col1}, {row2, col2}) end)
   end
 
   @spec part_2(Enumerable.t()) :: integer()
@@ -59,43 +41,46 @@ defmodule AoC.Day03 do
     |> Enum.count()
   end
 
-  @spec square?(Matrix.t(), {integer, integer}, integer) :: boolean()
-  def square?(matrix, {row, col}, side) do
-    cond do
-      side <= 0 ->
-        # IO.puts("Side must be greater than 0")
-        false
-
-      row < 0 or col < 0 ->
-        # IO.puts("Row and column must be greater than or equal to 0")
-        false
-
-      row + side >= Utils.nrows(matrix) or col + side >= Utils.ncols(matrix) ->
-        # IO.puts("Square exceeds matrix bounds")
-        false
-
-      four_corners(matrix, {row, col}, side) == [
-        {:ok, ?#},
-        {:ok, ?#},
-        {:ok, ?#},
-        {:ok, ?#}
-      ] ->
-        true
-
-      true ->
-        # IO.puts("cond fallthrough")
-        false
-    end
+  def load_points(data) do
+    data
+    |> Enum.map(&String.trim/1)
+    |> Enum.to_list()
+    |> Utils.load_grid()
+    |> Utils.grid_to_list()
+    |> List.flatten()
+    |> Enum.filter(fn e -> elem(e, 2) == ?# end)
+    |> Enum.map(fn {row, col, _} -> {row, col} end)
   end
 
-  @spec four_corners(Matrix.t(), {integer, integer}, integer) ::
-          list({:ok, integer} | {:error, any})
-  def four_corners(matrix, {row, col}, side) do
-    [
-      Matrix.get_element(matrix, {col, row}),
-      Matrix.get_element(matrix, {col + side, row}),
-      Matrix.get_element(matrix, {col, row + side}),
-      Matrix.get_element(matrix, {col + side, row + side})
-    ]
+  @doc ~S"""
+  Check if two coordinates are on the same diagonal in a grid.
+
+  ## Examples
+
+      iex> AoC.Day03.square?(MapSet.new([{1, 2}, {3, 4}, {1, 4}, {3, 2}]), {1, 2}, {3, 4})
+      true
+
+      iex> AoC.Day03.square?(MapSet.new([{1, 2}, {2, 3}, {1, 3}, {2, 2}]), {1, 2}, {2, 3})
+      true
+
+      iex> AoC.Day03.square?(MapSet.new([{1, 2}, {3, 5}, {1, 5}, {3, 2}]), {1, 2}, {3, 5})
+      false
+
+      iex> AoC.Day03.square?(MapSet.new([{0, 0}, {4, 4}, {0, 4}, {4, 0}]), {0, 0}, {4, 4})
+      true
+
+      iex> AoC.Day03.square?(MapSet.new([{0, 4}, {4, 0}, {0, 0}, {4, 4}]), {0, 4}, {4, 0})
+      false
+  """
+  @spec square?(Enumerable.t(), {integer(), integer()}, {integer(), integer()}) :: boolean()
+  def square?(_points, {row1, col1}, {row2, col2}) when row1 >= row2 or col1 >= col2 do
+    false
+  end
+
+  def square?(points, {row1, col1}, {row2, col2}) do
+    row_diff = abs(row1 - row2)
+    col_diff = abs(col1 - col2)
+    points_set = MapSet.new(points)
+    (row_diff == col_diff) && MapSet.member?(points_set, {row1, col2}) && MapSet.member?(points_set, {row2, col1})
   end
 end
