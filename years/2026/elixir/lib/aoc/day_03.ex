@@ -94,8 +94,7 @@ defmodule AoC.Day03 do
     row_diff == col_diff
   end
 
-  def square?(points, {row1, col1}, {row2, col2}) do
-    points_set = MapSet.new(points)
+  def square?(points_set, {row1, col1}, {row2, col2}) do
     MapSet.member?(points_set, {row1, col2}) && MapSet.member?(points_set, {row2, col1})
   end
 end
