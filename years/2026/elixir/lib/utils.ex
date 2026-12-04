@@ -160,6 +160,19 @@ defmodule Utils do
     """
   end
 
+  @doc ~S"""
+  Convert a matrix to a list of lists.
+  """
+  @spec grid_to_list(Matrix.t()) :: [[any()]]
+  def grid_to_list(matrix) do
+    Enum.map(0..(Utils.nrows(matrix) - 1), fn row ->
+      Enum.map(0..(Utils.ncols(matrix) - 1), fn col ->
+        {:ok, value} = Matrix.get_element(matrix, {row, col})
+        {row, col, value}
+      end)
+    end)
+  end
+
   defp day_str(d) when is_binary(d), do: d
   defp day_str(d), do: String.pad_leading("#{d}", 2, "0")
 end
