@@ -99,18 +99,23 @@ defmodule AoC.Day03.Test do
     end
   end
 
-  describe "square?" do
+  describe "diagonal?/3" do
     test "with sample data" do
       Enum.each(@test_data, fn {data_as_string, expected} ->
         data = String.split(data_as_string, "\n", trim: true)
         points = Day03.load_points(data)
+        points_set = MapSet.new(points)
 
         got =
           points
           |> SComb.combinations(2)
-          |> Enum.count(fn [{row1, col1}, {row2, col2}] ->
-            Day03.square?(points, {row1, col1}, {row2, col2})
+          |> Stream.filter(fn [{row1, col1}, {row2, col2}] ->
+            Day03.diagonal?({row1, col1}, {row2, col2})
           end)
+          |> Stream.filter(fn [{row1, col1}, {row2, col2}] ->
+            Day03.square?(points_set, {row1, col1}, {row2, col2})
+          end)
+          |> Enum.count()
 
         assert got == expected
       end)

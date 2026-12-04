@@ -29,10 +29,13 @@ defmodule AoC.Day03 do
   @spec part_1(Enumerable.t()) :: integer()
   def part_1(data) do
     points = load_points(data)
+    points_set = MapSet.new(points)
 
     points
     |> SComb.combinations(2)
-    |> Enum.count(fn [{row1, col1}, {row2, col2}] -> square?(points, {row1, col1}, {row2, col2}) end)
+    |> Stream.filter(fn [{row1, col1}, {row2, col2}] -> diagonal?({row1, col1}, {row2, col2}) end)
+    |> Stream.filter(fn [{row1, col1}, {row2, col2}] -> square?(points_set, {row1, col1}, {row2, col2}) end)
+    |> Enum.count()
   end
 
   @spec part_2(Enumerable.t()) :: integer()
@@ -41,6 +44,14 @@ defmodule AoC.Day03 do
     |> Enum.count()
   end
 
+  @doc ~S"""
+  Load a list of points from a grid represented as a list of strings.
+  Each point is represented as a tuple {row, col} where row and col are the
+  coordinates of the point in the grid. The grid is represented as a list of
+  strings, where each string represents a row in the grid. The character '#' is
+  used to represent a point, and the character '.' is used to represent an empty space.
+  """
+  @spec load_points(Enumerable.t()) :: list({integer(), integer()})
   def load_points(data) do
     data
     |> Enum.map(&String.trim/1)
@@ -57,30 +68,34 @@ defmodule AoC.Day03 do
 
   ## Examples
 
-      iex> AoC.Day03.square?(MapSet.new([{1, 2}, {3, 4}, {1, 4}, {3, 2}]), {1, 2}, {3, 4})
+      iex> AoC.Day03.diagonal?({1, 2}, {3, 4})
       true
 
-      iex> AoC.Day03.square?(MapSet.new([{1, 2}, {2, 3}, {1, 3}, {2, 2}]), {1, 2}, {2, 3})
+      iex> AoC.Day03.diagonal?({1, 2}, {2, 3})
       true
 
-      iex> AoC.Day03.square?(MapSet.new([{1, 2}, {3, 5}, {1, 5}, {3, 2}]), {1, 2}, {3, 5})
+      iex> AoC.Day03.diagonal?({1, 2}, {3, 5})
       false
 
-      iex> AoC.Day03.square?(MapSet.new([{0, 0}, {4, 4}, {0, 4}, {4, 0}]), {0, 0}, {4, 4})
+      iex> AoC.Day03.diagonal?({0, 0}, {4, 4})
       true
 
-      iex> AoC.Day03.square?(MapSet.new([{0, 4}, {4, 0}, {0, 0}, {4, 4}]), {0, 4}, {4, 0})
+      iex> AoC.Day03.diagonal?({0, 4}, {4, 0})
       false
   """
-  @spec square?(Enumerable.t(), {integer(), integer()}, {integer(), integer()}) :: boolean()
-  def square?(_points, {row1, col1}, {row2, col2}) when row1 >= row2 or col1 >= col2 do
+  @spec diagonal?({integer(), integer()}, {integer(), integer()}) :: boolean()
+  def diagonal?({row1, col1}, {row2, col2}) when row1 >= row2 or col1 >= col2 do
     false
   end
 
-  def square?(points, {row1, col1}, {row2, col2}) do
+  def diagonal?({row1, col1}, {row2, col2}) do
     row_diff = abs(row1 - row2)
     col_diff = abs(col1 - col2)
+    row_diff == col_diff
+  end
+
+  def square?(points, {row1, col1}, {row2, col2}) do
     points_set = MapSet.new(points)
-    (row_diff == col_diff) && MapSet.member?(points_set, {row1, col2}) && MapSet.member?(points_set, {row2, col1})
+    MapSet.member?(points_set, {row1, col2}) && MapSet.member?(points_set, {row2, col1})
   end
 end
