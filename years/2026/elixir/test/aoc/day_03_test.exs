@@ -8,7 +8,7 @@ defmodule AoC.Day03.Test do
   # comment this out to always log to the console
   @moduletag :capture_log
 
-  @test_data [
+  @test_data_part_1 [
     {~S"""
      #...#
      .....
@@ -81,10 +81,76 @@ defmodule AoC.Day03.Test do
      #####
      """, 30}
   ]
+  @test_data_part_2 [
+    {~S"""
+      #...#
+      .....
+      .....
+      .....
+      #...#
+     """, 1},
+    {~S"""
+     .#...
+     ....#
+     .....
+     #....
+     ...#.
+     """, 1},
+    {~S"""
+     ..#..
+     .....
+     #...#
+     .....
+     ..#..
+     """, 1},
+    {~S"""
+     ....#..
+     .......
+     #......
+     .......
+     ......#
+     .......
+     ..#....
+     """, 1},
+    {~S"""
+     #..#..#
+     .......
+     .......
+     #..#..#
+     .......
+     .......
+     #..#..#
+     """, 6},
+    {~S"""
+     ..#....
+     ....#..
+     .#....#
+     ...#...
+     #....#.
+     ..#....
+     ....#..
+     """, 6},
+    {~S"""
+     #.###
+     .##.#
+     ##.##
+     .#.#.
+     .##.#
+     """, 5},
+    {~S"""
+     #######
+     #######
+     #######
+     #######
+     #######
+     #######
+     #######
+     """, 196}
+  ]
 
   describe "part 1" do
     test "with sample data" do
-      Enum.each(@test_data, fn {data_as_string, expected} ->
+      Enum.each(@test_data_part_1, fn {data_as_string, expected} ->
         data = String.split(data_as_string, "\n", trim: true)
         got = Day03.part_1(data)
 
@@ -95,13 +161,18 @@ defmodule AoC.Day03.Test do
 
   describe "part 2" do
     test "with sample data" do
-      assert Day03.part_2(["../data/03.txt"]) == 1
+      Enum.each(@test_data_part_2, fn {data_as_string, expected} ->
+        data = String.split(data_as_string, "\n", trim: true)
+        got = Day03.part_2(data)
+
+        assert got == expected
+      end)
     end
   end
 
   describe "diagonal?/3" do
     test "with sample data" do
-      Enum.each(@test_data, fn {data_as_string, expected} ->
+      Enum.each(@test_data_part_1, fn {data_as_string, expected} ->
         data = String.split(data_as_string, "\n", trim: true)
         points = Day03.load_points(data)
         points_set = MapSet.new(points)
